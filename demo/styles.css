@@ -3,7 +3,8 @@
    Shared styles for the hub and every project detail page.
    ============================================================ */
 
-@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap');
+/* Fonts are self-hosted (fonts/README.md): a visitor's browser never contacts Google. */
+@import url('fonts/fonts.css');
 
 :root {
   --bg: #f5f5f2;
@@ -601,6 +602,14 @@ main > .wrap, .tab-panel { padding-top: 0; }
 .site-footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: space-between; }
 .footer-links { display: flex; gap: 20px; }
 .footer-links a { color: var(--text-muted); }
+.site-footer--center .wrap { justify-content: center; text-align: center; }
+
+/* Privacy page (privacy.html): one readable column of text. */
+.privacy-text { max-width: 46rem; }
+.privacy-text h2 { font-size: 1.25rem; margin: 28px 0 8px; }
+.privacy-text p { color: var(--text-muted); font-size: 1.02rem; line-height: 1.7; }
+.privacy-text a { color: var(--text); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.privacy-date { font-size: 0.9rem; margin-top: 24px; }
 .footer-links a:hover { color: var(--accent); }
 
 /* ============================================================
