@@ -66,7 +66,8 @@ machine.
 - `pyproject.toml` — added `docker>=7.0`.
 - `tests/test_monitor.py` — new, 2 tests. `snapshot_containers` is
   monkeypatched, so these run with no real Docker socket needed — same
-  approach as the LLM provider tests. All 70 tests (68 + 2 new) pass.
+  approach as the LLM provider tests. All tests pass: 70 at the time this
+  feature was added (68 + 2 new); 72 today, see the README.
 - `docker-compose.yml` — added the `studio.monitor` / `studio.role` labels
   to both services, and the read-only Docker socket bind mount on the
   backend only (the frontend doesn't need it).
