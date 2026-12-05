@@ -13,10 +13,12 @@
 <meta property="og:image" content="https://alexandra-moldovan.netlify.app/images/document-embedding-studio-og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Document Embedding Studio demo: a walkthrough with three sample documents, starting at step 1, “Upload a document”">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Document Embedding Studio — Demo">
 <meta name="twitter:description" content="A static walkthrough of the pipeline: upload, chunk, embed, search, ask - three sample documents, no backend running.">
 <meta name="twitter:image" content="https://alexandra-moldovan.netlify.app/images/document-embedding-studio-og.jpg">
+<meta name="twitter:image:alt" content="The Document Embedding Studio demo: a walkthrough with three sample documents, starting at step 1, “Upload a document”">
 
 <link rel="stylesheet" href="styles.css">
 <style>
@@ -320,7 +322,7 @@
 
       <div class="demo-step">
         <h2><span class="demo-step-num">4</span> Ask the assistant</h2>
-        <p class="step-hint">The full app sends the matching pieces and your question to an AI model, with your own OpenAI, Anthropic or Gemini key, and the model writes the answer. Here, the answer is put together from the matching text, without a model.</p>
+        <p class="step-hint">The full app sends the matching pieces and your question to an AI model, with your own OpenAI, Anthropic or Gemini key, and the model writes the answer. This pattern is called RAG (retrieval-augmented generation): the AI answers from passages found in the documents, not from memory. Here, the answer is put together from the matching text, without a model.</p>
         <div class="query-chips" id="chat-chips"></div>
         <div class="search-row">
           <input type="text" id="chat-input" placeholder="e.g. what's the difference between 401 and 403?">
