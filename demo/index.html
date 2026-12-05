@@ -237,10 +237,11 @@
 
   .hidden { display: none !important; }
 
-  /* This page's footer has a single line, no footer-links - center it
-     instead of the shared stylesheet's space-between (meant for a second
-     element that isn't here). */
+  /* This page's footer has no footer-links: center it instead of the shared
+     stylesheet's space-between. The credit line goes under the name. */
   .site-footer .wrap { justify-content: center; text-align: center; }
+  .footer-credit { flex-basis: 100%; }
+  .footer-credit a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 </style>
 </head>
 <body>
@@ -263,10 +264,10 @@
     <div class="wrap">
       <div class="eyebrow">Static walkthrough · sample data</div>
       <h1>Document Embedding Studio - Demo</h1>
-      <p class="detail-pitch">A hands-on walkthrough of how the real Document Embedding Studio works, using one of three sample documents and fixed, pre-written results - nothing to install, nothing to set up. Pick a document, watch it get split into pieces and indexed, then search it and ask it questions, the same four steps as the real app, just with sample data standing in for the real processing (details on that further down the page).</p>
+      <p class="detail-pitch">A walkthrough of how Document Embedding Studio works, with three sample documents and pre-written results. There is nothing to install. Pick a document, watch it get split into pieces, then search it and ask it questions: the same four steps as the full app.</p>
 
       <div class="demo-banner">
-        🧪 <span><strong>Static demo</strong> - three sample documents, fixed chunks, no backend running and nothing uploaded anywhere. All three are written for this demo (not real-world files), so there's nothing to attribute and nothing borrowed. The search and the assistant below really read the sample text you pick, they just don't call a real embedding model or an LLM.</span>
+        🧪 <span><strong>Static demo:</strong> three sample documents written for this demo, fixed pieces, and nothing uploaded anywhere. The search and the assistant below read the sample text you pick, but they don't call an AI model.</span>
       </div>
 
       <div class="demo-step">
@@ -302,13 +303,13 @@
 
       <div class="demo-step">
         <h2><span class="demo-step-num">2</span> Chunks</h2>
-        <p class="step-hint">Process the document above to see it split into overlapping windows - each chunk slightly repeats the tail of the one before it, which is what lets semantic search find an idea even when it falls near a chunk boundary.</p>
+        <p class="step-hint">Process the document above to see it split into overlapping pieces. Each piece repeats the end of the one before it, so search can still find an idea that falls near a cut.</p>
         <div class="chunks-grid" id="chunks-grid"></div>
       </div>
 
       <div class="demo-step">
         <h2><span class="demo-step-num">3</span> Semantic search</h2>
-        <p class="step-hint">This really scores the sample chunks above against what you type (by word overlap, not a trained embedding model) - try a suggestion or type your own question about the document.</p>
+        <p class="step-hint">Here the pieces above are scored by the words they share with your question; the full app uses an AI model that understands meaning. Try a suggestion or type your own question.</p>
         <div class="query-chips" id="search-chips"></div>
         <div class="search-row">
           <input type="text" id="search-input" placeholder="e.g. how should a client handle a 429?">
@@ -319,7 +320,7 @@
 
       <div class="demo-step">
         <h2><span class="demo-step-num">4</span> Ask the assistant</h2>
-        <p class="step-hint">The real app sends the matched chunks plus your question to an AI model, using your own OpenAI / Anthropic / Gemini key - you bring your own key, so nothing is billed to me - and the model writes the answer. Here, the answer below is assembled directly from the matched chunk text, not written by a model.</p>
+        <p class="step-hint">The full app sends the matching pieces and your question to an AI model, with your own OpenAI, Anthropic or Gemini key, and the model writes the answer. Here, the answer is put together from the matching text, without a model.</p>
         <div class="query-chips" id="chat-chips"></div>
         <div class="search-row">
           <input type="text" id="chat-input" placeholder="e.g. what's the difference between 401 and 403?">
@@ -332,7 +333,7 @@
       </div>
 
       <p class="step-hint" style="text-align:center; margin: 32px 0 0;">
-        <strong>For the curious:</strong> the real app behind this walkthrough runs on FastAPI (Python) and Next.js, with a local embedding model and a persistent ChromaDB vector database, all in Docker - infrastructure a free static host like this one can't run, which is why this page exists as a hands-on stand-in. All three sample documents above were written specifically for this demo, not sourced from anyone else's material.
+        The full app runs on FastAPI (Python) and Next.js, with a local AI model and a database, all in Docker. A free static host like this one can't run that, so this walkthrough stands in for it.
       </p>
 
     </div>
@@ -342,6 +343,7 @@
 <footer class="site-footer">
   <div class="wrap">
     <span>Document Embedding Studio · MIT license</span>
+    <span class="footer-credit">Built by Alexandra Moldovan with Claude Cowork and Claude Code · <a href="https://alexandra-moldovan.netlify.app/projects/document-embedding-studio.html">Case study</a></span>
   </div>
 </footer>
 
@@ -552,7 +554,7 @@ processBtnEl.addEventListener("click", () => {
     const last = pipelineTrackEl.querySelector(`[data-stage="${STAGES[STAGES.length - 1]}"]`);
     last.classList.remove("active");
     last.classList.add("done");
-    pipelineSummaryEl.innerHTML = `<strong>Done.</strong> ${CHUNKS.length} chunks created (≈120 tokens each, 20-token overlap) · 384-dim embeddings (sample vectors, not computed by a real model) · stored in collection <code>demo-docs</code>.`;
+    pipelineSummaryEl.innerHTML = `<strong>Done.</strong> ${CHUNKS.length} chunks created (≈120 tokens each, 20-token overlap) · sample vectors, not from a real model · stored in collection <code>demo-docs</code>.`;
     pipelineSummaryEl.classList.add("visible");
     renderChunks();
     processBtnEl.disabled = false;
