@@ -1,0 +1,16 @@
+# Opt-in: the Container status panel (WS /ws/containers).
+#
+#   docker compose -f docker-compose.yml -f docker-compose.monitor.yml up --build
+#
+# Adds a read-only bind mount of the Docker socket to the backend, on top of
+# docker-compose.yml. Read the security note at the top of
+# backend/app/services/docker_monitor.py first: the ":ro" flag only makes the
+# socket *file* unwritable from inside the container, it does NOT restrict what
+# the Docker API itself allows over that socket. Anything that can use the
+# socket can control every container on this machine, which is why plain
+# `docker compose up` leaves it out. Never expose these containers beyond your
+# own machine.
+services:
+  backend:
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro

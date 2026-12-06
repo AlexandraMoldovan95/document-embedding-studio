@@ -98,3 +98,20 @@ def test_chat_supports_all_three_providers(client: TestClient, llm_provider: str
     )
     assert resp.status_code == 200
     assert resp.json()["provider"] == llm_provider
+
+
+@pytest.mark.parametrize("bad_model", ["../other", "gemini-pro:streamGenerateContent?x=1", "a/b"])
+def test_chat_model_name_cannot_change_the_url(client: TestClient, bad_model: str):
+    """The model name goes into the Gemini URL's path: only letters, digits, '.', '-', '_'."""
+    resp = client.post(
+        "/api/chat",
+        json={
+            "query": "anything",
+            "collection_name": "documents",
+            "provider": "gemini",
+            "api_key": "sk-abc123",
+            "model": bad_model,
+        },
+    )
+    assert resp.status_code == 422
+    assert resp.json()["code"] == "invalid_request"

@@ -81,7 +81,7 @@ backend/
     models/schemas.py       Pydantic request/response models
     core/config.py           settings from environment / .env
     core/errors.py           safe, typed domain errors
-  tests/                    72 tests: chunking, loaders, full API, chat, monitor
+  tests/                    78 tests: chunking, loaders, full API, chat, monitor, security
   pyproject.toml
   .env.example
   Dockerfile
@@ -103,7 +103,8 @@ frontend/
   package.json
   Dockerfile
 
-docker-compose.yml
+docker-compose.yml           the whole app, one command
+docker-compose.monitor.yml   opt-in: Docker socket for the container panel
 ```
 
 ## Requirements
@@ -140,11 +141,11 @@ embedding model, so it takes a minute; every run after that is fast.
 Interactive API docs are at http://localhost:8000/docs.
 
 Note: the **Container status** panel will show "Docker not reachable" in
-this manual mode — it specifically needs the Docker socket, which is only
-available when running via `docker compose up` (below). Everything else
-works identically either way.
+this manual mode — it specifically needs the Docker socket, which only the
+opt-in monitor file below provides. Everything else works identically
+either way.
 
-## Docker (recommended for the full experience, container status included)
+## Docker (one command for the whole app)
 
 ```bash
 docker compose up --build
@@ -156,25 +157,51 @@ subsequent runs with plain `docker compose up` (no `--build`) start in
 seconds, since the images are already built.
 
 Vectors persist in the `chroma-data` named volume and model weights in
-`hf-cache`, so both survive `docker compose down`. Both containers carry a
-`studio.monitor` label, which is how the Container status panel finds them —
-by label, not by hardcoded name, so this works regardless of the folder or
-Compose project name.
+`hf-cache`, so both survive `docker compose down`.
 
-**Security note on the container monitor:** the backend container is given
-read access to the Docker socket (`/var/run/docker.sock`) so it can report
-CPU/memory for its own containers. This is a real privilege — anything with
-socket access can, in principle, control any container on the host, not
-just these two. Fine for a local, single-user setup like this one; not
-something to expose beyond your own machine. Full detail in
-`CONTAINER_MONITOR_FEATURE.md`. Two guards keep it that way:
+### With the container status panel (opt-in)
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.monitor.yml up --build
+```
+
+`docker-compose.monitor.yml` adds one thing on top: a read-only mount of the
+Docker socket (`/var/run/docker.sock`) into the backend, so it can report
+CPU/memory for its own containers. Both containers carry a `studio.monitor`
+label, which is how the panel finds them — by label, not by hardcoded name,
+so this works regardless of the folder or Compose project name.
+
+**Why it is opt-in:** socket access is a real privilege. Anything that can
+use the socket can, in principle, control any container on the host, not
+just these two (`:ro` only protects the socket file, not the Docker API
+behind it). So plain `docker compose up` leaves it out, and you add it only
+when you want the panel. Full detail in `CONTAINER_MONITOR_FEATURE.md`.
+
+## Security
+
+The app is meant to run on your own computer, for one person. What keeps it
+that way:
 
 - `docker-compose.yml` publishes both ports on `127.0.0.1` only, so other
   devices on the same network can't reach the API or the panel.
+- The API only answers to its own host names (`localhost`, `127.0.0.1`;
+  setting `ALLOWED_HOSTS`). A website that points its own domain at your
+  computer ("DNS rebinding") gets `400 Invalid host header` instead of your
+  documents.
+- `POST` and `DELETE` requests (upload, create, delete, search, chat) are
+  refused with `403 forbidden_origin` when they come from another website's
+  page.
+  CORS only stops other sites from *reading* the answers; a plain form post
+  from them would still reach the API without this check. Scripts on your
+  own machine, which send no `Origin`, still work.
 - `WS /ws/containers` refuses a connection whose `Origin` isn't one of
   `CORS_ORIGINS` (CORS doesn't cover WebSockets), so another website open in
-  the same browser can't read the container list. Tested in
-  `backend/tests/test_monitor.py`.
+  the same browser can't read the container list.
+- The optional chat model name may only contain letters, digits, `.`, `-` and
+  `_`, because it becomes part of the provider's URL.
+
+All of these are tested in `backend/tests/` (`test_api.py`, `test_chat.py`,
+`test_monitor.py`).
 
 Not done yet: the backend container still runs as root (the `Dockerfile` has
 no `USER` line).
@@ -191,7 +218,7 @@ grounded in whatever collection is selected:
 2. The matched chunks + your question are sent to whichever provider you
    pick (OpenAI, Anthropic, or Gemini), with an instruction to answer using
    only what was retrieved.
-3. The answer streams back into the chat, with the source chunks listed
+3. The answer comes back into the chat, with the source chunks listed
    underneath.
 
 Pick a provider, paste your own API key for it (kept only in that browser
@@ -223,6 +250,7 @@ configuration is required for local use.
 | `MAX_FILE_SIZE_MB` | `50` | Per-file upload limit |
 | `MAX_FILES_PER_REQUEST` | `25` | Files per ingest request |
 | `CORS_ORIGINS` | `http://localhost:3000` | Comma-separated allowed origins |
+| `ALLOWED_HOSTS` | `localhost,127.0.0.1` | Comma-separated host names the API answers to |
 
 The frontend has a single required variable, `NEXT_PUBLIC_API_URL`, in
 `frontend/.env.local.example` — the WebSocket URL for the container panel is
@@ -284,7 +312,7 @@ Errors always arrive as `{ "success": false, "code": "...", "message": "..." }`.
 ```bash
 # Backend
 cd backend
-pytest                       # 72 tests — chunking, loaders, ingest/search/chat/monitor API
+pytest                       # 78 tests — chunking, loaders, ingest/search/chat/monitor API, security
 uvicorn app.main:app --reload
 
 # Frontend
@@ -328,8 +356,8 @@ netlify deploy --prod   # first time: run `netlify link` once beforehand
 - Chat has no streaming (the answer appears all at once) and no persisted
   history (refreshing the page clears the conversation).
 - The container panel only shows this app's own two containers, by design —
-  not a general-purpose Docker dashboard — and needs `docker compose up`
-  specifically to work at all.
+  not a general-purpose Docker dashboard — and only works when the app is
+  started with `docker-compose.monitor.yml` added.
 
 ## Further reading
 

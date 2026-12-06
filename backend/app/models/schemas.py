@@ -155,7 +155,9 @@ class ChatRequest(BaseModel):
     top_k: int = Field(default=5, ge=1, le=20)
     provider: LLMProviderName
     api_key: str = Field(min_length=1, max_length=500)
-    model: str | None = Field(default=None, max_length=100)
+    # Letters, digits, dot, dash and underscore only: the name goes into the Gemini URL's path,
+    # so "/" or "?" could point the request somewhere else on that host.
+    model: str | None = Field(default=None, max_length=100, pattern=r"^[A-Za-z0-9._-]+$")
     history: list[ChatMessage] = Field(default_factory=list, max_length=20)
 
 

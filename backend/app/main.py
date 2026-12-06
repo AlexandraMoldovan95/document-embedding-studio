@@ -10,6 +10,7 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from app.api import chat, collections, ingestion, monitor, search
 from app.api.deps import SettingsDep
@@ -53,6 +54,34 @@ app.add_middleware(
     allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
     allow_headers=["*"],
 )
+
+# Only answer to the host names this app is reached by (localhost, 127.0.0.1). Without it, a
+# website could point its own domain at 127.0.0.1 ("DNS rebinding"), become same-origin with
+# this API and read the indexed documents. Other names get 400 Invalid host header.
+app.add_middleware(TrustedHostMiddleware, allowed_hosts=get_settings().allowed_host_list)
+
+
+@app.middleware("http")
+async def refuse_other_websites(request: Request, call_next):
+    """A request that changes something must come from the app's own page.
+
+    CORS only stops another website from *reading* the answers; a form post or a multipart
+    upload from it is a "simple request" that reaches the API without any preflight, so it
+    could add documents to the index or delete a collection. Browsers always send Origin on
+    such requests; one without it comes from a script on this machine (the port is published
+    on 127.0.0.1 only), the same rule as the WebSocket in app/api/monitor.py.
+    """
+    if request.method not in ("GET", "HEAD", "OPTIONS"):
+        origin = request.headers.get("origin")
+        if origin is not None and origin not in get_settings().cors_origin_list:
+            return JSONResponse(
+                status_code=403,
+                content=ErrorResponse(
+                    code="forbidden_origin",
+                    message="Requests from other websites are not accepted.",
+                ).model_dump(),
+            )
+    return await call_next(request)
 
 app.include_router(ingestion.router)
 app.include_router(collections.router)

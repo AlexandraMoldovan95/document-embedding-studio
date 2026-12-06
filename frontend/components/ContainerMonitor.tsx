@@ -84,7 +84,7 @@ export function ContainerMonitor() {
             ? "Connecting…"
             : "Reconnecting…"}
         <span className="text-ink-300">·</span>
-        Only works when this app is started via <span className="font-mono">docker compose up</span>
+        Opt-in: only works when this app is started with <span className="font-mono">docker-compose.monitor.yml</span> (see the README)
       </div>
 
       {serverError ? (

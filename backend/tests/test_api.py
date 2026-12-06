@@ -340,3 +340,32 @@ def test_health_and_config(client: TestClient) -> None:
     assert config["default_chunk_size"] == 1000
     assert config["default_chunk_overlap"] == 200
     assert config["max_overlap"] == 2000
+
+
+# --- Another website open in the same browser (security review, 6 Dec 2026) ---
+
+
+def test_other_websites_cannot_change_anything(client: TestClient) -> None:
+    """A form or upload from another site reaches the API without a CORS preflight: refused."""
+    client.post("/api/collections", json={"name": "kept_safe"})
+    evil = {"Origin": "https://evil.example"}
+    response = client.delete("/api/collections/kept_safe", headers=evil)
+    assert response.status_code == 403
+    assert response.json()["code"] == "forbidden_origin"
+    assert client.post("/api/collections", json={"name": "planted"}, headers=evil).status_code == 403
+    names = [c["name"] for c in client.get("/api/collections").json()["collections"]]
+    assert "kept_safe" in names and "planted" not in names
+
+
+def test_the_apps_own_page_and_scripts_still_work(client: TestClient) -> None:
+    own = {"Origin": "http://localhost:3000"}
+    assert client.post("/api/collections", json={"name": "from_the_app"}, headers=own).status_code == 201
+    # no Origin at all: a script on this machine (curl, the tests), as before
+    assert client.delete("/api/collections/from_the_app").status_code == 200
+
+
+def test_a_foreign_host_name_is_refused(client: TestClient) -> None:
+    """DNS rebinding: evil.example pointed at 127.0.0.1 arrives with its own name as Host."""
+    response = client.get("/api/collections", headers={"Host": "evil.example:8000"})
+    assert response.status_code == 400
+    assert client.get("/api/collections", headers={"Host": "127.0.0.1:8000"}).status_code == 200

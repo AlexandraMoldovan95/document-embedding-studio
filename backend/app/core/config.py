@@ -19,6 +19,10 @@ class Settings(BaseSettings):
     host: str = "0.0.0.0"
     port: int = 8000
     cors_origins: str = "http://localhost:3000"
+    # Host names the API answers to (comma-separated; the port doesn't count). The browser
+    # reaches it as localhost:8000; a public domain pointed at 127.0.0.1 ("DNS rebinding",
+    # a way for a website to reach this local API as if it were its own) is refused.
+    allowed_hosts: str = "localhost,127.0.0.1"
 
     # --- Storage ---
     chroma_dir: Path = Path("./data/chroma")
@@ -52,6 +56,10 @@ class Settings(BaseSettings):
     @property
     def cors_origin_list(self) -> list[str]:
         return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
+
+    @property
+    def allowed_host_list(self) -> list[str]:
+        return [h.strip() for h in self.allowed_hosts.split(",") if h.strip()]
 
 
 @lru_cache

@@ -1,7 +1,8 @@
 """Read-only stats for this app's own Docker containers, for the live status
-panel. Requires the Docker socket to be mounted into the backend container
-(see docker-compose.yml) — this only works when running via
-`docker compose up`, not when running the backend directly with uvicorn.
+panel. Requires the Docker socket to be mounted into the backend container,
+which only the opt-in docker-compose.monitor.yml does:
+`docker compose -f docker-compose.yml -f docker-compose.monitor.yml up`.
+Plain `docker compose up` and running the backend with uvicorn leave it out.
 
 Security note, stated plainly: anything with access to the Docker socket can
 control ANY container on the host machine, not just read stats from these
@@ -27,8 +28,8 @@ LABEL_FILTER = {"label": "studio.monitor=true"}
 
 
 class DockerUnavailable(Exception):
-    """The Docker socket isn't reachable — most commonly because the backend
-    is running via `uvicorn` directly rather than via `docker compose up`."""
+    """The Docker socket isn't reachable — most commonly because the app was
+    started without docker-compose.monitor.yml, or with uvicorn directly."""
 
 
 @dataclass
@@ -51,8 +52,8 @@ def _get_client():
         return client
     except DockerException as e:
         raise DockerUnavailable(
-            "Could not reach the Docker socket. This panel only works when the "
-            "whole app is started with `docker compose up`."
+            "Could not reach the Docker socket. This panel is opt-in: it only works "
+            "when the app is started with docker-compose.monitor.yml added (see the README)."
         ) from e
 
 

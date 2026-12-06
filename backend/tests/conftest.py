@@ -54,6 +54,7 @@ def client(
     app.dependency_overrides[get_settings] = lambda: settings
     app.dependency_overrides[get_vector_store] = lambda: store
     app.dependency_overrides[get_embedding_provider] = lambda: provider
-    with TestClient(app) as test_client:
+    # localhost, as the browser reaches the API: the app only answers to its own host names.
+    with TestClient(app, base_url="http://localhost") as test_client:
         yield test_client
     app.dependency_overrides.clear()

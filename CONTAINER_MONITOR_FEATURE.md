@@ -8,15 +8,16 @@ start/stop/restart anything.
 ## Important — this only works via Docker
 
 This panel needs the Docker socket, which is only mounted into the backend
-when you run the whole app with:
+when you add the opt-in monitor file:
 
 ```
-docker compose up
+docker compose -f docker-compose.yml -f docker-compose.monitor.yml up
 ```
 
-If you're running the backend the old way (`uvicorn app.main:app --reload`),
-the panel will show a message saying Docker isn't reachable — that's
-expected, not a bug. The manual venv/npm workflow still works exactly as
+Plain `docker compose up` leaves the socket out on purpose (see the
+security note below). If you start the app that way, or run the backend the
+old way (`uvicorn app.main:app --reload`), the panel will show a message
+saying Docker isn't reachable — that's expected, not a bug. The manual venv/npm workflow still works exactly as
 before for everything else (ingest, search, chat); only this one panel needs
 the Docker path specifically.
 
@@ -67,10 +68,12 @@ machine.
 - `tests/test_monitor.py` — new, 2 tests. `snapshot_containers` is
   monkeypatched, so these run with no real Docker socket needed — same
   approach as the LLM provider tests. All tests pass: 70 at the time this
-  feature was added (68 + 2 new); 72 today, see the README.
+  feature was added (68 + 2 new); 78 today, see the README.
 - `docker-compose.yml` — added the `studio.monitor` / `studio.role` labels
   to both services, and the read-only Docker socket bind mount on the
-  backend only (the frontend doesn't need it).
+  backend only (the frontend doesn't need it). Later moved: the mount now
+  lives in the opt-in `docker-compose.monitor.yml`, so plain
+  `docker compose up` no longer gives the backend the socket.
 
 **Frontend**
 - `components/ContainerMonitor.tsx` — new. WebSocket client, connection

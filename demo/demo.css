@@ -1,0 +1,226 @@
+/* The walkthrough's own styles (were inline in index.html; moved out for the CSP). */
+/* Turquoise accent override for this demo, independent of the portfolio's green */
+:root {
+  --accent: #0d9488;
+  --accent-bright: #14b8a6;
+  --accent-ink: #021210;
+  --accent-soft: #dbf2ee;
+}
+:root[data-theme="dark"] {
+  --accent: #2dd4bf;
+  --accent-bright: #2dd4bf;
+  --accent-ink: #042e2a;
+  --accent-soft: #0d2b28;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --accent: #2dd4bf;
+    --accent-bright: #2dd4bf;
+    --accent-ink: #042e2a;
+    --accent-soft: #0d2b28;
+  }
+}
+
+.demo-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 28px;
+  padding: 14px 18px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent);
+  color: var(--text);
+  font-size: 0.95rem;
+}
+.demo-banner strong { color: var(--accent-ink); background: var(--accent); padding: 1px 6px; border-radius: 6px; }
+.demo-step {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow);
+  padding: 28px;
+  margin-bottom: 24px;
+}
+.demo-step h2 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 8px;
+  font-size: 1.25rem;
+}
+.demo-step-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 0.95rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.demo-step p.step-hint { color: var(--text-muted); margin: 0 0 20px; font-size: 0.92rem; }
+
+.doc-switcher { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+.doc-switch-btn {
+  padding: 10px 16px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+}
+.doc-switch-btn .doc-switch-sub { display: block; font-weight: 400; color: var(--text-muted); font-size: 0.78rem; margin-top: 2px; }
+.doc-switch-btn:hover { border-color: var(--accent); }
+.doc-switch-btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.doc-switch-btn.active .doc-switch-sub { color: var(--accent); opacity: 0.85; }
+
+.doc-chip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  margin-bottom: 16px;
+}
+.doc-chip svg { width: 22px; height: 22px; color: var(--accent); flex-shrink: 0; }
+.doc-chip .doc-name { font-weight: 600; }
+.doc-chip .doc-meta { color: var(--text-muted); font-size: 0.85rem; }
+.doc-chip-info { flex: 1; }
+
+.doc-preview { margin: 0 0 16px; }
+.doc-preview summary {
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--accent);
+  list-style: none;
+  user-select: none;
+}
+.doc-preview summary::-webkit-details-marker { display: none; }
+.doc-preview summary::before { content: '▸ '; }
+.doc-preview[open] summary::before { content: '▾ '; }
+.doc-preview-body {
+  margin-top: 10px;
+  max-height: 260px;
+  overflow-y: auto;
+  padding: 16px 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+}
+.doc-preview-body h4 { margin: 14px 0 4px; font-size: 0.82rem; color: var(--accent); }
+.doc-preview-body h4:first-child { margin-top: 0; }
+.doc-preview-body p { margin: 0 0 4px; font-size: 0.85rem; color: var(--text-muted); line-height: 1.55; }
+
+.btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 20px; border-radius: 999px; font-weight: 600; font-size: 0.92rem; border: 1px solid transparent; cursor: pointer; transition: transform 0.15s var(--ease), opacity 0.15s var(--ease); }
+.btn:active { transform: scale(0.97); }
+.btn-accent { background: var(--accent); color: var(--accent-ink); }
+.btn-accent:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-ghost { background: transparent; color: var(--text); border-color: var(--border); }
+
+.pipeline-track { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0; }
+.pipeline-stage {
+  flex: 1 1 110px;
+  text-align: center;
+  padding: 12px 8px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+  transition: background 0.25s var(--ease), color 0.25s var(--ease), border-color 0.25s var(--ease);
+}
+.pipeline-stage.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.pipeline-stage.done { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+
+.pipeline-summary {
+  display: none;
+  margin-top: 18px;
+  padding: 14px 18px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent);
+  font-size: 0.9rem;
+}
+.pipeline-summary.visible { display: block; }
+
+.chunks-grid { display: none; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-top: 18px; }
+.chunks-grid.visible { display: grid; }
+.chunk-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  padding: 14px 16px;
+}
+.chunk-card .chunk-label { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+.chunk-card p { margin: 0; font-size: 0.86rem; color: var(--text-muted); line-height: 1.5; }
+
+.query-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+.query-chip {
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+.query-chip:hover { border-color: var(--accent); }
+
+.search-row { display: flex; gap: 10px; margin-bottom: 8px; }
+.search-row input {
+  flex: 1;
+  min-width: 0; /* lets the input shrink, so the button stays on screen at 360px and below */
+  padding: 12px 16px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 0.95rem;
+}
+
+.result-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  padding: 14px 16px;
+  margin-top: 12px;
+}
+.result-card .result-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.result-card .result-head strong { font-size: 0.82rem; color: var(--accent-ink); background: var(--accent); padding: 2px 8px; border-radius: 6px; }
+.result-card .result-score { font-size: 0.8rem; color: var(--text-muted); }
+.result-card p { margin: 0; font-size: 0.88rem; color: var(--text-muted); line-height: 1.5; }
+
+.answer-box {
+  display: none;
+  margin-top: 14px;
+  padding: 16px 18px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent);
+  font-size: 0.92rem;
+  line-height: 1.6;
+}
+.answer-box.visible { display: block; }
+.answer-box .answer-tag { display: block; font-size: 0.75rem; font-weight: 700; color: var(--accent); margin-bottom: 8px; }
+
+.hidden { display: none !important; }
+
+/* This page's footer has no footer-links: center it instead of the shared
+   stylesheet's space-between. The credit line goes under the name. */
+.site-footer .wrap { justify-content: center; text-align: center; }
+.footer-credit { flex-basis: 100%; }
+.footer-credit a, .footer-privacy { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+
+/* The note under the last step (was an inline style). */
+.step-hint.closing-note { text-align: center; margin: 32px 0 0; }
