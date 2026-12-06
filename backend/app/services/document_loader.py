@@ -128,12 +128,13 @@ def clean_text(text: str) -> str:
 
 def _load_pdf(data: bytes) -> list[Segment]:
     try:
-        import fitz  # PyMuPDF
+        # PyMuPDF's own name since 1.24.3; the old "fitz" name is deprecated and will be removed.
+        import pymupdf
     except ImportError as exc:  # pragma: no cover - dependency guard
         raise ExtractionError("PDF support is unavailable on this server.") from exc
 
     try:
-        document = fitz.open(stream=data, filetype="pdf")
+        document = pymupdf.open(stream=data, filetype="pdf")
     except Exception as exc:
         raise ExtractionError("This PDF could not be opened. It may be corrupted.") from exc
 

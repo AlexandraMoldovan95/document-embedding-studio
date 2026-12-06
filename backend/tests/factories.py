@@ -7,9 +7,9 @@ import io
 
 def make_pdf(pages: list[str]) -> bytes:
     """Build a real multi-page PDF with PyMuPDF."""
-    import fitz
+    import pymupdf
 
-    document = fitz.open()
+    document = pymupdf.open()
     for body in pages:
         page = document.new_page()
         if body.strip():
